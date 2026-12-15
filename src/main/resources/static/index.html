@@ -1,0 +1,867 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Placement Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #1f2937;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: white;
+            padding: 26px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #00000012;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #message {
+            margin-top: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .student {
+            background: #f8fafc;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    margin: 0 0 10px;
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+#applicationsTable th,
+#applicationsTable td {
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+}
+
+#applicationsTable select {
+    min-width: 130px;
+}
+
+@media (max-width: 600px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        margin: 16px auto;
+        padding: 14px;
+    }
+}
+
+
+.status-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.status-filter {
+    margin-top: 0;
+    padding: 14px 10px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 2px solid transparent;
+    font-size: 14px;
+}
+
+.status-filter span {
+    display: block;
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+.status-filter.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.status-filter[data-status="APPLIED"] span {
+    color: #2563eb;
+}
+
+.status-filter[data-status="SHORTLISTED"] span {
+    color: #d97706;
+}
+
+.status-filter[data-status="SELECTED"] span {
+    color: #15803d;
+}
+
+.status-filter[data-status="REJECTED"] span {
+    color: #dc2626;
+}
+
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Campus Placement Portal</h1>
+        <p>Start your career journey with us</p>
+    </header>
+
+    <main>
+        
+<section class="card" style="margin-top: 25px;">
+    <h2>Add Placement Drive</h2>
+
+    <form id="placementForm">
+        <label for="companyName">Company Name</label>
+        <input
+            type="text"
+            id="companyName"
+            placeholder="e.g. TCS"
+            required
+        />
+
+        <label for="jobRole">Job Role</label>
+        <input
+            type="text"
+            id="jobRole"
+            placeholder="e.g. Java Developer"
+            required
+        />
+
+        <label for="packageLpa">Package (LPA)</label>
+        <input
+            type="number"
+            id="packageLpa"
+            min="0.01"
+            step="0.01"
+            placeholder="e.g. 6.5"
+            required
+        />
+
+        <label for="eligibilityCriteria">
+            Eligibility Criteria
+        </label>
+        <input
+            type="text"
+            id="eligibilityCriteria"
+            placeholder="e.g. B.Tech, minimum 7 CGPA"
+            required
+        />
+
+        <label for="deadline">Application Deadline</label>
+        <input
+            type="date"
+            id="deadline"
+            required
+        />
+
+        <label for="description">Description</label>
+        <textarea
+            id="description"
+            placeholder="Enter job details"
+            rows="3"
+        ></textarea>
+
+        <button type="submit" id="placementSubmitButton">
+            Add Placement
+        </button>
+    </form>
+
+    <p id="placementMessage" role="status"></p>
+</section>
+
+<section class="card" style="margin-top: 25px;">
+    <h2>Available Placement Drives</h2>
+
+    <button type="button" id="refreshPlacements">
+        Refresh Placements
+    </button>
+
+    <div id="placementList">
+        Loading placements...
+    </div>
+</section>
+
+
+<section class="card" style="margin-top: 25px;">
+    <h2>Apply for Placement</h2>
+
+    <form id="applicationForm">
+        <label for="applicationStudent">Select Student</label>
+        <select id="applicationStudent" required>
+            <option value="">Loading students...</option>
+        </select>
+
+        <label for="applicationPlacement">Select Placement Drive</label>
+        <select id="applicationPlacement" required>
+            <option value="">Loading placements...</option>
+        </select>
+
+        <button type="submit" id="applyButton">
+            Apply Now
+        </button>
+    </form>
+
+    <p id="applicationMessage" role="status"></p>
+</section>
+
+<section class="card" style="margin-top: 25px;">
+    <h2>My Applications</h2>
+
+    <label for="myApplicationsStudent">Select Student</label>
+    <select id="myApplicationsStudent">
+        <option value="">Select a student</option>
+    </select>
+
+    <button type="button" id="viewApplicationsButton">
+        View Applications
+    </button>
+
+    <div id="myApplicationsList"></div>
+</section>
+
+
+<section class="card" id="adminDashboard" style="margin-top: 25px;">
+    <h2>Admin Dashboard</h2>
+    <p>Overview of campus placement activity</p>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3>Total Students</h3>
+            <p id="totalStudents">Loading...</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Placements</h3>
+            <p id="totalPlacements">Loading...</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Applications</h3>
+            <p id="totalApplications">Loading...</p>
+        </div>
+    </div>
+
+    <button type="button" id="refreshDashboard">
+        Refresh Dashboard
+    </button>
+
+    <h2 style="margin-top: 30px;">Manage Applications</h2>
+ 
+     
+<div class="status-summary">
+    <button type="button" class="status-filter active" data-status="ALL">
+        All Applications <span id="countAll">0</span>
+    </button>
+    <button type="button" class="status-filter" data-status="APPLIED">
+        Applied <span id="countApplied">0</span>
+    </button>
+    <button type="button" class="status-filter" data-status="SHORTLISTED">
+        Shortlisted <span id="countShortlisted">0</span>
+    </button>
+    <button type="button" class="status-filter" data-status="SELECTED">
+        Selected <span id="countSelected">0</span>
+    </button>
+    <button type="button" class="status-filter" data-status="REJECTED">
+        Rejected <span id="countRejected">0</span>
+    </button>
+</div>
+
+
+    <p id="adminMessage" role="status"></p>
+
+    <div style="overflow-x: auto;">
+        <table id="applicationsTable"
+               style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr>
+                    <th style="padding: 10px;">ID</th>
+                    <th style="padding: 10px;">Student</th>
+                    <th style="padding: 10px;">Company / Role</th>
+                    <th style="padding: 10px;">Status</th>
+                    <th style="padding: 10px;">Action</th>
+                </tr>
+            </thead>
+            <tbody id="applicationsTableBody">
+                <tr>
+                    <td colspan="5" style="padding: 10px;">
+                        Loading applications...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+    </main>
+
+    <script>
+       
+
+const placementForm = document.getElementById("placementForm");
+const placementMessage = document.getElementById("placementMessage");
+const placementList = document.getElementById("placementList");
+const placementSubmitButton = document.getElementById("placementSubmitButton");
+
+async function loadPlacements() {
+    placementList.textContent = "Loading placements...";
+
+    try {
+        const response = await fetch("/api/placements");
+
+        if (!response.ok) {
+            throw new Error("Could not load placements.");
+        }
+
+        const placements = await response.json();
+        placementList.replaceChildren();
+
+        if (placements.length === 0) {
+            placementList.textContent = "No placement drives available yet.";
+            return;
+        }
+
+        placements.forEach((placement) => {
+            const card = document.createElement("div");
+            card.className = "student";
+
+            const heading = document.createElement("h3");
+            heading.textContent = placement.companyName;
+
+            const details = document.createElement("p");
+            details.textContent =
+                `Role: ${placement.jobRole} | Package: ${placement.packageLpa} LPA`;
+
+            const eligibility = document.createElement("p");
+            eligibility.textContent =
+                `Eligibility: ${placement.eligibilityCriteria}`;
+
+            const deadline = document.createElement("p");
+            deadline.textContent = `Deadline: ${placement.deadline}`;
+
+            const description = document.createElement("p");
+            description.textContent = placement.description || "";
+
+            card.append(
+                heading,
+                details,
+                eligibility,
+                deadline,
+                description
+            );
+
+            placementList.appendChild(card);
+        });
+    } catch (error) {
+        placementList.textContent =
+            "Could not load placements. Check whether the backend is running.";
+    }
+}
+
+placementForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    placementSubmitButton.disabled = true;
+    placementMessage.textContent = "";
+
+    const placement = {
+        companyName: document.getElementById("companyName").value.trim(),
+        jobRole: document.getElementById("jobRole").value.trim(),
+        packageLpa: Number(document.getElementById("packageLpa").value),
+        eligibilityCriteria:
+            document.getElementById("eligibilityCriteria").value.trim(),
+        deadline: document.getElementById("deadline").value,
+        description: document.getElementById("description").value.trim()
+    };
+
+    try {
+        const response = await fetch("/api/placements", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(placement)
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                response.status === 400
+                    ? "Please check the placement details."
+                    : "Could not add placement. Please try again."
+            );
+        }
+
+        const savedPlacement = await response.json();
+
+        placementMessage.textContent =
+            `Placement added successfully! ID: ${savedPlacement.id}`;
+
+        placementForm.reset();
+        await loadPlacements();
+    } catch (error) {
+        placementMessage.textContent = error.message;
+    } finally {
+        placementSubmitButton.disabled = false;
+    }
+});
+
+document
+    .getElementById("refreshPlacements")
+    .addEventListener("click", loadPlacements);
+
+loadPlacements();
+
+
+const applicationForm = document.getElementById("applicationForm");
+const applicationStudent = document.getElementById("applicationStudent");
+const applicationPlacement = document.getElementById("applicationPlacement");
+const applicationMessage = document.getElementById("applicationMessage");
+const applyButton = document.getElementById("applyButton");
+const myApplicationsStudent = document.getElementById("myApplicationsStudent");
+const myApplicationsList = document.getElementById("myApplicationsList");
+
+async function loadApplicationOptions() {
+    try {
+        const [studentResponse, placementResponse] = await Promise.all([
+            fetch("/api/students"),
+            fetch("/api/placements")
+        ]);
+
+        if (!studentResponse.ok || !placementResponse.ok) {
+            throw new Error("Could not load students or placements.");
+        }
+
+        const students = await studentResponse.json();
+        const placements = await placementResponse.json();
+
+        applicationStudent.replaceChildren();
+        myApplicationsStudent.replaceChildren();
+        applicationPlacement.replaceChildren();
+
+        applicationStudent.add(new Option("Select a student", ""));
+        myApplicationsStudent.add(new Option("Select a student", ""));
+        applicationPlacement.add(new Option("Select a placement", ""));
+
+        students.forEach(student => {
+            const label = `${student.name} (ID: ${student.id})`;
+            applicationStudent.add(new Option(label, student.id));
+            myApplicationsStudent.add(new Option(label, student.id));
+        });
+
+        placements.forEach(placement => {
+            const label =
+                `${placement.companyName} - ${placement.jobRole} (${placement.packageLpa} LPA)`;
+
+            applicationPlacement.add(new Option(label, placement.id));
+        });
+    } catch (error) {
+        applicationMessage.textContent =
+            "Could not load options. Check that the backend is running.";
+    }
+}
+
+applicationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const studentId = applicationStudent.value;
+    const placementId = applicationPlacement.value;
+
+    if (!studentId || !placementId) {
+        applicationMessage.textContent =
+            "Please select both a student and a placement.";
+        return;
+    }
+
+    applyButton.disabled = true;
+    applicationMessage.textContent = "";
+
+    try {
+        const response = await fetch(
+            `/api/applications?studentId=${encodeURIComponent(studentId)}&placementId=${encodeURIComponent(placementId)}`,
+            { method: "POST" }
+        );
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            if (response.status === 409) {
+                throw new Error("This student has already applied for this placement.");
+            }
+
+            if (response.status === 404) {
+                throw new Error("Student or placement not found.");
+            }
+
+            throw new Error("Application failed. Please try again.");
+        }
+
+        applicationMessage.textContent =
+            `Application submitted successfully! Application ID: ${result.id}`;
+
+        myApplicationsStudent.value = studentId;
+        await loadMyApplications();
+    } catch (error) {
+        applicationMessage.textContent = error.message;
+    } finally {
+        applyButton.disabled = false;
+    }
+});
+
+async function loadMyApplications() {
+    const studentId = myApplicationsStudent.value;
+
+    if (!studentId) {
+        myApplicationsList.textContent = "Please select a student first.";
+        return;
+    }
+
+    myApplicationsList.textContent = "Loading applications...";
+
+    try {
+        const response = await fetch(
+            `/api/applications/student/${encodeURIComponent(studentId)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load applications.");
+        }
+
+        const applications = await response.json();
+        myApplicationsList.replaceChildren();
+
+        if (applications.length === 0) {
+            myApplicationsList.textContent = "No applications found for this student.";
+            return;
+        }
+
+        applications.forEach(application => {
+            const card = document.createElement("div");
+            card.className = "student";
+
+            const company = document.createElement("h3");
+            company.textContent = application.placement.companyName;
+
+            const role = document.createElement("p");
+            role.textContent = `Role: ${application.placement.jobRole}`;
+
+            const status = document.createElement("p");
+            status.textContent = `Status: ${application.status}`;
+
+            const date = document.createElement("p");
+            date.textContent = `Applied at: ${application.appliedAt}`;
+
+            card.append(company, role, status, date);
+            myApplicationsList.appendChild(card);
+        });
+    } catch (error) {
+        myApplicationsList.textContent = error.message;
+    }
+}
+
+document
+    .getElementById("viewApplicationsButton")
+    .addEventListener("click", loadMyApplications);
+
+loadApplicationOptions();
+
+
+const totalStudentsElement = document.getElementById("totalStudents");
+const totalPlacementsElement = document.getElementById("totalPlacements");
+const totalApplicationsElement = document.getElementById("totalApplications");
+const applicationsTableBody = document.getElementById("applicationsTableBody");
+const adminMessage = document.getElementById("adminMessage");
+
+async function loadDashboardSummary() {
+    try {
+        const response = await fetch("/api/admin/dashboard");
+
+        if (!response.ok) {
+            throw new Error("Could not load dashboard summary.");
+        }
+
+        const data = await response.json();
+
+        totalStudentsElement.textContent = data.totalStudents;
+        totalPlacementsElement.textContent = data.totalPlacements;
+        totalApplicationsElement.textContent = data.totalApplications;
+    } catch (error) {
+        totalStudentsElement.textContent = "—";
+        totalPlacementsElement.textContent = "—";
+        totalApplicationsElement.textContent = "—";
+        adminMessage.textContent = error.message;
+    }
+}
+
+
+let allAdminApplications = [];
+let selectedStatusFilter = "ALL";
+
+const statusCounts = {
+    ALL: document.getElementById("countAll"),
+    APPLIED: document.getElementById("countApplied"),
+    SHORTLISTED: document.getElementById("countShortlisted"),
+    SELECTED: document.getElementById("countSelected"),
+    REJECTED: document.getElementById("countRejected")
+};
+
+
+
+async function loadAdminApplications() {
+    applicationsTableBody.replaceChildren();
+
+    const loadingRow = document.createElement("tr");
+    const loadingCell = document.createElement("td");
+    loadingCell.colSpan = 5;
+    loadingCell.textContent = "Loading applications...";
+    loadingRow.appendChild(loadingCell);
+    applicationsTableBody.appendChild(loadingRow);
+
+    try {
+        const response = await fetch("/api/applications");
+
+        if (!response.ok) {
+            throw new Error("Could not load applications.");
+        }
+
+        allAdminApplications = await response.json();
+
+        updateStatusCounts();
+        renderFilteredApplications();
+    } catch (error) {
+        applicationsTableBody.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        applicationsTableBody.appendChild(row);
+    }
+}
+
+function updateStatusCounts() {
+    statusCounts.ALL.textContent = allAdminApplications.length;
+
+    ["APPLIED", "SHORTLISTED", "SELECTED", "REJECTED"].forEach(status => {
+        statusCounts[status].textContent =
+            allAdminApplications.filter(app => app.status === status).length;
+    });
+}
+
+function renderFilteredApplications() {
+    applicationsTableBody.replaceChildren();
+
+    const filteredApplications = selectedStatusFilter === "ALL"
+        ? allAdminApplications
+        : allAdminApplications.filter(
+            app => app.status === selectedStatusFilter
+        );
+
+    if (filteredApplications.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No applications found for this status.";
+        cell.style.padding = "14px";
+
+        row.appendChild(cell);
+        applicationsTableBody.appendChild(row);
+        return;
+    }
+
+    filteredApplications.forEach(application => {
+        const row = document.createElement("tr");
+
+        const idCell = document.createElement("td");
+        idCell.textContent = application.id;
+
+        const studentCell = document.createElement("td");
+        studentCell.textContent =
+            `${application.student.name} (ID: ${application.student.id})`;
+
+        const placementCell = document.createElement("td");
+        placementCell.textContent =
+            `${application.placement.companyName} - ${application.placement.jobRole}`;
+
+        const statusCell = document.createElement("td");
+        const statusSelect = document.createElement("select");
+
+        ["APPLIED", "SHORTLISTED", "SELECTED", "REJECTED"].forEach(status => {
+            statusSelect.add(new Option(status, status));
+        });
+
+        statusSelect.value = application.status;
+
+        const statusColors = {
+            APPLIED: "#2563eb",
+            SHORTLISTED: "#d97706",
+            SELECTED: "#15803d",
+            REJECTED: "#dc2626"
+        };
+
+        function colorStatus() {
+            statusSelect.style.color =
+                statusColors[statusSelect.value] || "#1f2937";
+            statusSelect.style.fontWeight = "bold";
+        }
+
+        colorStatus();
+        statusSelect.addEventListener("change", colorStatus);
+        statusCell.appendChild(statusSelect);
+
+        const actionCell = document.createElement("td");
+        const updateButton = document.createElement("button");
+
+        updateButton.type = "button";
+        updateButton.textContent = "Update";
+        updateButton.style.marginTop = "0";
+
+        updateButton.addEventListener("click", async () => {
+            updateButton.disabled = true;
+            adminMessage.textContent = "";
+
+            try {
+                const updateResponse = await fetch(
+                    `/api/applications/${application.id}/status?status=${encodeURIComponent(statusSelect.value)}`,
+                    { method: "PATCH" }
+                );
+
+                if (!updateResponse.ok) {
+                    throw new Error("Could not update application status.");
+                }
+
+                adminMessage.textContent =
+                    `Application #${application.id} updated to ${statusSelect.value}.`;
+
+                await loadDashboardSummary();
+                await loadAdminApplications();
+            } catch (error) {
+                adminMessage.textContent = error.message;
+                updateButton.disabled = false;
+            }
+        });
+
+        actionCell.appendChild(updateButton);
+        row.append(idCell, studentCell, placementCell, statusCell, actionCell);
+        applicationsTableBody.appendChild(row);
+    });
+}
+
+document.querySelectorAll(".status-filter").forEach(button => {
+    button.addEventListener("click", () => {
+        selectedStatusFilter = button.dataset.status;
+
+        document.querySelectorAll(".status-filter").forEach(filterButton => {
+            filterButton.classList.toggle("active", filterButton === button);
+        });
+
+        renderFilteredApplications();
+    });
+});
+
+
+async function refreshAdminDashboard() {
+    adminMessage.textContent = "";
+    await Promise.all([
+        loadDashboardSummary(),
+        loadAdminApplications()
+    ]);
+}
+
+document
+    .getElementById("refreshDashboard")
+    .addEventListener("click", refreshAdminDashboard);
+
+refreshAdminDashboard();
+
+
+    </script>
+</body>
+</html>

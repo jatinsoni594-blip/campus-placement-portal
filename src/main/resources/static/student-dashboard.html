@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Campus Placement Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        header p {
+            color: #64748b;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px #0001;
+            margin-top: 24px;
+        }
+
+        .placements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+
+        .placement-card {
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .placement-card h3 {
+            margin-top: 0;
+            color: #2563eb;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        .status {
+            margin: 14px 0;
+            color: #475569;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .empty-message {
+            color: #64748b;
+            padding: 18px 0;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 14px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="container">
+
+    <header>
+        <div>
+            <h1>Student Dashboard</h1>
+            <p>Explore placement opportunities and track your applications.</p>
+        </div>
+
+        <form action="/logout" method="post">
+            <button class="logout" type="submit">Logout</button>
+        </form>
+    </header>
+
+    <!-- Available Placements -->
+    <section class="panel">
+        <h2>Available Placements</h2>
+
+        <p id="placementsStatus" class="status" role="status">
+            Loading placements...
+        </p>
+
+        <div id="placementsList" class="placements-grid">
+            <p>Loading placements...</p>
+        </div>
+
+        <button type="button" id="refreshPlacementsButton"
+                style="margin-top: 18px;">
+            Refresh Placements
+        </button>
+    </section>
+
+    <!-- My Applications -->
+    <section class="panel">
+        <h2>My Applications</h2>
+
+        <p id="applicationsStatus" class="status" role="status">
+            Loading your applications...
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Package</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="myApplicationsTable">
+                    <tr>
+                        <td colspan="4">Loading applications...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button type="button" class="secondary"
+                id="refreshApplicationsButton"
+                style="margin-top: 18px;">
+            Refresh My Applications
+        </button>
+    </section>
+
+</main>
+
+<script>
+    const placementsList = document.getElementById("placementsList");
+    const placementsStatus = document.getElementById("placementsStatus");
+
+    const myApplicationsTable =
+        document.getElementById("myApplicationsTable");
+
+    const applicationsStatus =
+        document.getElementById("applicationsStatus");
+
+
+    // Common API request helper
+    async function requestJson(url, options = {}) {
+        const response = await fetch(url, options);
+
+        if (response.status === 401) {
+            throw new Error("Session expired. Please log in again.");
+        }
+
+        if (response.status === 403) {
+            throw new Error(
+                "Access denied. Please log in with your student account."
+            );
+        }
+
+        if (!response.ok) {
+            const message = await response.text();
+
+            throw new Error(
+                message || `Request failed: ${response.status}`
+            );
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        return response.json();
+    }
+
+
+    // Load available placements
+    async function loadPlacements() {
+        placementsStatus.textContent = "Loading placements...";
+        placementsList.replaceChildren();
+
+        try {
+            const placements =
+                await requestJson("/api/placements");
+
+            if (!Array.isArray(placements)) {
+                throw new Error("Unexpected placements API response.");
+            }
+
+            if (placements.length === 0) {
+                placementsStatus.textContent =
+                    "No placements are available right now.";
+
+                return;
+            }
+
+            placements.forEach(placement => {
+                const card = document.createElement("article");
+                card.className = "placement-card";
+
+                const title = document.createElement("h3");
+                title.textContent =
+                    placement.companyName || "Company";
+
+                card.appendChild(title);
+
+                const details = [
+                    ["Job Role", placement.jobRole],
+                    [
+                        "Package",
+                        placement.packageLpa == null
+                            ? null
+                            : `${placement.packageLpa} LPA`
+                    ],
+                    ["Eligibility", placement.eligibilityCriteria],
+                    ["Deadline", placement.deadline],
+                    ["Description", placement.description]
+                ];
+
+                details.forEach(([label, value]) => {
+                    if (value == null || value === "") {
+                        return;
+                    }
+
+                    const paragraph = document.createElement("p");
+
+                    const strong = document.createElement("strong");
+                    strong.textContent = label + ": ";
+
+                    paragraph.appendChild(strong);
+                    paragraph.appendChild(
+                        document.createTextNode(String(value))
+                    );
+
+                    card.appendChild(paragraph);
+                });
+
+                const applyButton = document.createElement("button");
+                applyButton.type = "button";
+                applyButton.textContent = "Apply Now";
+
+                applyButton.addEventListener("click", async () => {
+                    applyButton.disabled = true;
+
+                    try {
+                        placementsStatus.textContent =
+                            "Submitting your application...";
+
+                        await requestJson(
+                            `/api/applications?placementId=${encodeURIComponent(placement.id)}`,
+                            { method: "POST" }
+                        );
+
+                        placementsStatus.textContent =
+                            "Application submitted successfully!";
+
+                        await loadMyApplications();
+
+                    } catch (error) {
+                        placementsStatus.textContent = error.message;
+
+                    } finally {
+                        applyButton.disabled = false;
+                    }
+                });
+
+                card.appendChild(applyButton);
+                placementsList.appendChild(card);
+            });
+
+            placementsStatus.textContent =
+                `Loaded ${placements.length} placement(s).`;
+
+        } catch (error) {
+            placementsStatus.textContent = error.message;
+
+            const message = document.createElement("p");
+            message.className = "empty-message";
+            message.textContent = "Placements could not be loaded.";
+
+            placementsList.appendChild(message);
+        }
+    }
+
+
+    // Load only the logged-in student's applications
+    async function loadMyApplications() {
+        myApplicationsTable.replaceChildren();
+
+        const loadingRow = myApplicationsTable.insertRow();
+        const loadingCell = loadingRow.insertCell();
+
+        loadingCell.colSpan = 4;
+        loadingCell.textContent = "Loading applications...";
+
+        applicationsStatus.textContent =
+            "Loading your applications...";
+
+        try {
+            const applications =
+                await requestJson("/api/applications/my");
+
+            if (!Array.isArray(applications)) {
+                throw new Error("Unexpected applications API response.");
+            }
+
+            myApplicationsTable.replaceChildren();
+
+            if (applications.length === 0) {
+                const row = myApplicationsTable.insertRow();
+                const cell = row.insertCell();
+
+                cell.colSpan = 4;
+                cell.textContent =
+                    "You have not applied for any placements yet.";
+
+                applicationsStatus.textContent =
+                    "No applications yet.";
+
+                return;
+            }
+
+            applications.forEach(application => {
+                const row = myApplicationsTable.insertRow();
+
+                const placement = application.placement;
+
+                const values = [
+                    placement?.companyName,
+                    placement?.jobRole,
+                    placement?.packageLpa == null
+                        ? "—"
+                        : `${placement.packageLpa} LPA`,
+                    application.status
+                ];
+
+                values.forEach(value => {
+                    const cell = row.insertCell();
+                    cell.textContent = value ?? "—";
+                });
+            });
+
+            applicationsStatus.textContent =
+                `Showing ${applications.length} application(s).`;
+
+        } catch (error) {
+            myApplicationsTable.replaceChildren();
+
+            const row = myApplicationsTable.insertRow();
+            const cell = row.insertCell();
+
+            cell.colSpan = 4;
+            cell.textContent =
+                "Applications could not be loaded.";
+
+            applicationsStatus.textContent = error.message;
+        }
+    }
+
+
+    // Refresh buttons
+    document.getElementById("refreshPlacementsButton")
+        .addEventListener("click", loadPlacements);
+
+    document.getElementById("refreshApplicationsButton")
+        .addEventListener("click", loadMyApplications);
+
+
+    // Initial load
+    loadPlacements();
+    loadMyApplications();
+</script>
+
+</body>
+</html>
