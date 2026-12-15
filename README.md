@@ -1,4 +1,4 @@
-# Campus Placement Portal
+code # Campus Placement Portal
 
 A Spring Boot + MySQL campus placement management application.
 
@@ -69,3 +69,32 @@ set to that student's existing row ID in `students`. The admin login must have
 
 The project uses `spring.jpa.hibernate.ddl-auto=update`; it updates the schema
 without dropping existing tables. Back up your database before making schema changes.
+
+
+## Technology Stack
+
+- Java 21
+- Spring Boot 4
+- Spring Security
+- Spring Data JPA
+- Hibernate ORM
+- MySQL 8+
+- HTML5
+- CSS3
+- JavaScript
+- Maven
+- Git and GitHub
+
+## Future Enhancements
+
+- Email notifications for placement updates
+- Resume upload functionality
+- Advanced analytics and reports
+- Docker containerization
+- Cloud deployment
+
+## Author
+
+**Your Name**
+
+B.Tech – Artificial Intelligence and Machine Learning
