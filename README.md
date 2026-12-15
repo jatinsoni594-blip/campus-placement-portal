@@ -337,25 +337,14 @@ Passwords must be stored as BCrypt hashes, not plaintext.
 
 ## 📸 Screenshots
 
-Add your actual application screenshots in a folder named `screenshots`.
+### Login Page
+![Login Page](screenshots/login.png)
 
-Suggested screenshots:
-
-1. Login Page
-2. Admin Dashboard
-3. Placement Analytics
-4. Placement Management
-5. Application Management
-6. Student Dashboard
-7. Student Application History
-
-Example Markdown:
-
-```markdown
+### Admin Dashboard
 ![Admin Dashboard](screenshots/admin-dashboard.png)
 
+### Student Dashboard
 ![Student Dashboard](screenshots/student-dashboard.png)
-```
 
 ---
 
